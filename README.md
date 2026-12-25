@@ -108,3 +108,7 @@ No files were copied from these pads.
 - [metalTravelPad](https://github.com/Natologic/metalTravelPad): the slotted aluminium frame
 - [widgetpad](https://github.com/widget-/widgetpad): short rails that support every panel at both ends
 - HendoPad: flat corner plates, and a spacer that lifts the centre level with the arrows
+
+## License
+
+[MIT](LICENSE). It covers the CAD, cut files, print files and pictures in this repo.
