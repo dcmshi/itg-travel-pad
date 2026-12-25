@@ -18,10 +18,10 @@ for a, b, v in hits[:25]: print('   overlap', a, b, round(v, 2), 'mm3')
 ok(f'no overlaps in {len(pairs)} touching pairs of {len(P)} parts', not hits, f'{len(hits)} overlaps')
 
 ok('panel bolt clears the slot floor', (F.Z_HEAD-F.BOLT_L)-(F.R-F.DEPTH) >= .8, f'{F.Z_HEAD-F.BOLT_L-(F.R-F.DEPTH):.1f} mm')
-nut_top, nut_bot = -F.LIP+F.NUT_NECK, -F.LIP-(F.NUT_H-F.NUT_NECK)
-def grip(tip): return min(nut_top, 0)-max(nut_bot, tip)
-for n, tip, need in (('panel bolt M5x14', F.Z_HEAD-F.BOLT_L-F.R, 4.0), ('plate screw M5x16', F.SPACER_T+F.PLATE_T-16, 3.2), ('base screw M5x6', -(6-F.BASE_T), 3.2), ('block bolt M5x10', -(10-6.2), 3.2)):
-    ok(n+' thread grip and clearance', grip(tip) >= need and tip > -F.DEPTH+.5, f'{grip(tip):.1f} mm in the nut, {F.DEPTH+tip:.1f} mm to the slot floor')
+nut_top = -F.LIP+F.NUT_NECK
+def grip(tip, h): return nut_top-max(nut_top-h, tip)
+for n, tip, need, h in (('panel bolt M5x14', F.Z_HEAD-F.BOLT_L-F.R, 4.0, F.PRE_H), ('plate screw M5x16', F.SPACER_T+F.PLATE_T-16, 3.2, F.PRE_H), ('base screw M5x6', -(6-F.BASE_T), 3.2, F.NUT_H), ('block bolt M5x10', -(10-6.2), 3.2, F.NUT_H)):
+    ok(n+' thread grip and clearance', grip(tip, h) >= need and tip > -F.DEPTH+.5, f'{grip(tip, h):.1f} mm in the nut, {F.DEPTH+tip:.1f} mm to the slot floor')
 ok('panel bolt head below the panel surface', 0 <= F.Z_PTOP-(F.Z_HEAD+F.HEAD_H) <= .5, f'{F.Z_PTOP-F.Z_HEAD-F.HEAD_H:.2f} mm')
 gap = F.ORING_SQ
 ok('bolt tightens on the sleeve; O-ring lightly squeezed', gap > .8 and .08 < 1-gap/F.ORING_CS < .3, f'{gap:.2f} mm gap, {100*(1-gap/F.ORING_CS):.0f}% squeeze')
@@ -32,6 +32,8 @@ ok('arrows level with the centre', abs(F.Z_PTOP-F.Z_CTOP) <= 1, f'{F.Z_PTOP-F.Z_
 ok('countersunk head fits the plate', 2.8 <= F.PLATE_T-.3, f'{F.PLATE_T} mm plate')
 ok('Teensy and jumpers fit under the spacer', F.R-bb['teensy'].zmax >= 3, f'{F.R-bb["teensy"].zmax:.1f} mm above the USB socket')
 ok('USB channel takes a micro-USB plug (11 x 8 mm)', F.USB_W >= 11.5 and F.SPACER_T >= 8.5, f'{F.USB_W:.0f} x {F.SPACER_T:.0f} mm')
+rails = {n: b for n, b in bb.items() if P[n].kind == 'rail'}; held = {n for n, b in rails.items() for x, y in F.BASE_SCREWS if b.xmin < x < b.xmax and b.ymin < y < b.ymax}
+ok('every rail is screwed to the base sheet', len(held) == len(rails) == 12, f'{len(held)} of {len(rails)}')
 ok('screw heads stay inside the rubber sheet', F.MAT_T >= 2.75+.3, f'{F.MAT_T-2.75:.2f} mm')
 # press the inner edge down 1.5 mm, pivoting on the outer strip: far more than a real press
 ang = math.degrees(math.atan(1.5/(F.OUTER-(F.EDGE-F.PANEL_W))))
@@ -46,12 +48,12 @@ ok('centre cannot flex onto the Teensy', sag < F.R-bb['teensy'].zmax-1, f'{sag:.
 ok('rails within the 75-2500 mm cut range', all(75 <= v <= 2500 for v in F.RAIL_LEN.values()), ', '.join(f'{k} {v:.1f}' for k, v in F.RAIL_LEN.items()))
 cp = bb['corner_plate_br']; ok('corner plate meets the 4 in countersink minimum', max(cp.xlen, cp.ylen) >= 101.6, f'{cp.xlen:.1f} x {cp.ylen:.1f}')
 ok('centre plate within the 14 in countersink maximum', F.CENTRE <= 355.6)
-RHO = dict(rail=None, handle=1.2, sleeve=7.85, bracket=6.6, steel=7.85, rubber=1.2, foam=.1, panel=1.2, plate=2.68, ply=.68, sheet=2.68, print=1.25, fsr=1, bread=1, pcb=1.8)
+RHO = dict(rail=None, handle=1.2, sleeve=7.85, bracket=6.6, steel=7.85, rubber=1.2, foam=.1, panel=1.2, plate=2.68, ply=.68, sheet=2.68, print=1.25, fsr=1, bread=1, pcb=1.8, cable=1.4)
 kg = {}
 for n, p in P.items():
     m = F.RAIL_KG_M*max(bb[n].xlen, bb[n].ylen)/1000 if p.kind == 'rail' else solids[n].Volume()*RHO[p.kind]/1e6
     kg[p.kind] = kg.get(p.kind, 0)+m
-x = max(b.xmax for b in bb.values()); print(f'size {2*x:.0f} mm square, {F.Z_CTOP+F.BASE_T+F.MAT_T:.1f} mm high; rail total {sum(max(bb[n].xlen, bb[n].ylen) for n in P if P[n].kind == "rail")/1000:.2f} m')
+x = max(b.xmax for n, b in bb.items() if n != 'usb_cable'); print(f'size {2*x:.0f} mm square, {F.Z_CTOP+F.BASE_T+F.MAT_T:.1f} mm high; rail total {sum(max(bb[n].xlen, bb[n].ylen) for n in P if P[n].kind == "rail")/1000:.2f} m')
 print('weight', {k: round(v, 2) for k, v in kg.items()}, f'total {sum(kg.values()):.1f} kg')
 from collections import Counter; print('counts', dict(Counter(p.kind for p in P.values())))
 print(f'{"ALL PASS" if not fails else str(fails)+" FAILED"} in {time.time()-t0:.0f} s'); sys.exit(bool(fails))

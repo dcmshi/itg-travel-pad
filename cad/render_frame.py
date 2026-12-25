@@ -1,7 +1,7 @@
 """Two steps. 1) python render_frame.py mesh DIR   2) blender -b -P render_frame.py -- VIEW DIR"""
 import sys, os, json, math
 KINDS = dict(sleeve=('#D9A93A', .35, .7), handle=('#4A4F57', .7, 0), rail=('#B9BEC4', .35, .9), bracket=('#8E949A', .5, .8), steel=('#5A6068', .35, .9), rubber=('#22252A', .9, 0), foam=('#8FA7B5', .95, 0), panel=('#9CC9E8', .08, 0),
-             plate=('#D5D9DD', .28, .9), ply=('#D9B27C', .8, 0), sheet=('#A9AFB6', .4, .8), print=('#E0702F', .7, 0), fsr=('#2F6B4F', .6, 0), bread=('#F2EFE6', .8, 0), pcb=('#1F7A4D', .5, 0))
+             plate=('#D5D9DD', .28, .9), ply=('#D9B27C', .8, 0), sheet=('#A9AFB6', .4, .8), print=('#E0702F', .7, 0), fsr=('#2F6B4F', .6, 0), bread=('#F2EFE6', .8, 0), pcb=('#1F7A4D', .5, 0), cable=('#22252A', .7, 0))
 if 'mesh' in sys.argv[1:2]:
     import cadquery as cq, pad_frame as F
     d = sys.argv[2]; os.makedirs(d, exist_ok=True); P = F.build(); meta = {}

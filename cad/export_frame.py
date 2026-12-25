@@ -22,7 +22,7 @@ r = [dxf('centre_plate_x1_aluminium_0.125in', F.centre_plate(), F.Z_PLATE+.05, (
      dxf('centre_spacer_x1_plywood_0.354in', F.centre_spacer(), F.R+1, (h, h), 4),
      dxf('corner_spacer_x3_plywood_0.354in', F.corner_spacer(), F.R+1, (c-1.4,)*2, 3),
      dxf('corner_spacer_usb_x1_plywood_0.354in', F.corner_spacer(True), F.R+1, (c-1.4,)*2, 3),
-     dxf('base_sheet_x1_aluminium_0.063in', F.base_sheet(), -.8, (b, b), 8),
+     dxf('base_sheet_x1_aluminium_0.063in', F.base_sheet(), -.8, (b, b), len(F.BASE_SCREWS)),
      dxf('arrow_panel_x4_polycarbonate_0.375in', F.panel(False), F.Z_PANEL+1, (F.PANEL_L, F.PANEL_W), 2, [(x, F.OUTER, F.CBORE_D/2) for x in (-F.BOLT_X, F.BOLT_X)])]
 for n, s in (('sensor_block_x4', F.sensor_block()), ('corner_post_x2', F.corner_post()), ('corner_post_mirrored_x2', F.corner_post().mirror('YZ'))):
     p = os.path.join(out, n+'.stl'); cq.exporters.export(s, p, tolerance=.02, angularTolerance=.1); bb = s.val().BoundingBox(); print('PASS', n, f'{bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm')

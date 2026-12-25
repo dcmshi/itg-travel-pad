@@ -7,10 +7,11 @@ import cadquery as cq
 
 Part = namedtuple('Part', 'shape kind group')
 
-# --- bought parts: 20x20 rail, T-nut and inner bracket sizes from the Phidgets PG20 datasheets
+# --- bought parts: 20x20 rail, slot nuts and inner bracket type B, sizes from the Phidgets PG20 datasheets
 R = 20.0; SLOT = 6.2; LIP = 2.0; DEPTH = 6.0
 RAIL_KG_M = 0.5
-NUT_H = 4.0; NUT_NECK = 1.5
+NUT_H = 4.0; NUT_NECK = 1.5               # T-nut TSL4208: drops in anywhere, the less secure kind
+PRE_H, PRE_W, PRE_L = 4.5, 9.4, 10.0      # pre-set nut TSL4201: slides in from the rail end
 WASHER_D, WASHER_T = 10.0, 1.0            # M5 flat washer
 SLEEVE_D, SLEEVE_L = 8.0, 8.0             # M5 clearance spacer
 HEAD_D, HEAD_H = 11.8, 2.75               # M5 flanged button head, ISO 7380-2
@@ -37,8 +38,11 @@ ORING_SQ = Z_HEAD-(Z_PTOP-CBORE_DEPTH)    # O-ring height once the bolt is tight
 Z_BLOCK = Z_PANEL-FSR_T-NUB_T
 CENTRE_SCREWS = [(sx*INNER, sy*100) for sx in (1, -1) for sy in (1, -1)]
 CORNER_SCREWS = [(OUTER, 165), (165, OUTER), (OUTER, OUTER)]
-BASE_SCREWS = CENTRE_SCREWS + [(sx*OUTER, sy*180) for sx in (1, -1) for sy in (1, -1)]
-USB_Y = 195.0; USB_W = 12.0; WIRE_W = 12.0
+# every rail is screwed to the base sheet: it squares the frame and backs up the single bracket at each joint
+BASE_SCREWS = CENTRE_SCREWS + [(sx*OUTER, sy*180) for sx in (1, -1) for sy in (1, -1)] \
+    + [(sx*100, sy*OUTER) for sx in (1, -1) for sy in (1, -1)] + [(0, sy*INNER) for sy in (1, -1)] \
+    + [(sx*176, sy*INNER) for sx in (1, -1) for sy in (1, -1)]
+USB_Y = 195.0; USB_W = 12.0; WIRE_W = 12.0; CABLE_D = 4.0
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -71,6 +75,12 @@ def tnut():
     body = cq.Workplane('YZ').polyline([(-5, top), (5, top), (5, top-.6), (3.2, top-t), (-3.2, top-t), (-5, top-.6)]).close().extrude(6).translate((-3, 0, 0))
     return body.union(cyl(0, 0, top, top+NUT_NECK, 6)).cut(cyl(0, 0, -9, 1, 5))
 
+def preset():
+    """Pre-set nut in a slot that faces +z and runs along x, slot face at z=0."""
+    top = -LIP; bot = top+NUT_NECK-PRE_H; h = PRE_W/2
+    body = cq.Workplane('YZ').polyline([(-h, top), (h, top), (h, top-.8), (3.0, bot), (-3.0, bot), (-h, top-.8)]).close().extrude(PRE_L).translate((-PRE_L/2, 0, 0))
+    return body.union(box(-PRE_L/2, PRE_L/2, -3, 3, top, top+NUT_NECK)).cut(cyl(0, 0, -9, 1, 5))
+
 def button(length, flange=True):
     """Head sits on z=0, shank points down."""
     d, k = (HEAD_D, HEAD_H) if flange else (9.5, 2.75)
@@ -82,9 +92,15 @@ def flat(length):
     return head.union(cyl(0, 0, -length, 0, 5)).cut(cyl(0, 0, -1.8, 0, 3.3))
 
 def bracket():
-    """Hidden L bracket. The joined rail runs to -y and ends at y=0; its slot faces +x."""
-    a, b, h = R/2-DEPTH+.1, R/2-LIP-.1, 3.0
-    return box(a, b, -14.1, 5.9, -h, h).union(box(a, a+13.5, 2.1, 5.9, -h, h))
+    """Hidden bracket, type B (TSL4110). The joined rail runs to -y and ends at y=0; its slot faces +x. The long leg lies
+    in that slot. The short leg sits in the crossing rail's slot, behind the end of the joined rail."""
+    t, w, n = 4.2, 3.9, 2.4                # leg thickness, half width with wings, half width without
+    a = R/2-DEPTH+.05; b = a+t; y1 = DEPTH-.05; y0 = y1-t
+    long = box(a, b, y1-20, y1, -n, n).union(box(a+.9, a+3.1, y1-20, -.5, -w, w))
+    short = box(b-13.5, b, y0, y1, -n, n).union(box(b-13.5, b-4.5, y0+1.1, y1-.9, -w, w))
+    s = long.union(short)
+    s = s.cut(cq.Workplane('YZ').circle(2.1).extrude(9).translate((a-1, y1-13, 0)))  # set screws, 2.5 mm key
+    return s.cut(cq.Workplane('XZ').circle(2.1).extrude(-9).translate((b-9, y0-1, 0)))
 
 def rot(w, a): return w.rotate((0, 0, 0), (0, 0, 1), a)
 
@@ -110,7 +126,7 @@ def centre_spacer():
     p = box(-h, h, -h, h, R, Z_PLATE).edges('|Z').fillet(3)
     for x, y in CENTRE_SCREWS: p = p.cut(cyl(x, y, R, Z_PLATE, 5.5))
     for a in range(4): p = p.cut(rot(box(-WIRE_W/2, WIRE_W/2, INNER-R/2-10, h+1, R, Z_PLATE), 90*a))
-    return p.cut(rot(box(140, 215, -USB_W/2, USB_W/2, R, Z_PLATE), 45))
+    return p.cut(rot(box(122, 215, -USB_W/2, USB_W/2, R, Z_PLATE), 45))
 
 def corner(z0, z1, inset=0.0):
     a, b = CORNER_IN+inset, EDGE-inset
@@ -125,7 +141,7 @@ def corner_spacer(usb=False):
     p = corner(R, Z_PLATE, .7)
     for x, y in CORNER_SCREWS: p = p.cut(cyl(x, y, R, Z_PLATE, 5.5))
     if usb:
-        p = p.cut(box(OUTER-R/2-6, EDGE+1, USB_Y-USB_W/2, USB_Y+USB_W/2, R, Z_PLATE))
+        p = p.cut(box(OUTER-R/2-14, EDGE+1, USB_Y-USB_W/2, USB_Y+USB_W/2, R, Z_PLATE))
         p = p.cut(rot(box(190, 250, -USB_W/2, USB_W/2, R, Z_PLATE), 45))
     return p
 
@@ -165,7 +181,7 @@ def build():
     for s, n in ((-1, 'front'), (1, 'back')): add(f'rail_cross_{n}', rail(RAIL_LEN['cross'], 'x').translate((0, s*INNER, 0)), 'rail', 'frame')
     for sx in (-1, 1):
         for sy in (-1, 1): add(f'rail_stub_{sx}{sy}', rail(RAIL_LEN['stub'], 'x').translate((sx*(INNER+OUTER)/2, sy*INNER, 0)), 'rail', 'frame')
-    # hidden brackets, one per joint: rail end (x, y), direction d into the crossing rail, slot side s
+    # hidden brackets, one per joint: rail end (x, y), direction d into the crossing rail, side s where the set screw is reached
     b = bracket(); bm = b.mirror('YZ')
     def br(n, x, y, d, s):
         a = {(0, 1): 0, (-1, 0): 90, (0, -1): 180, (1, 0): 270}[d]
@@ -179,7 +195,7 @@ def build():
             br('cross_'+q, sx*g, sy*INNER, (sx, 0), (0, -sy))
             br('stubout_'+q, sx*f, sy*INNER, (sx, 0), (0, -sy)); br('stubin_'+q, sx*k, sy*INNER, (-sx, 0), (0, -sy))
     # arrows
-    nx = tnut(); ny = rot(nx, 90)
+    nx = preset(); ny = rot(nx, 90)        # top slots take what you step on, so they get the stronger nut
     bolt = button(BOLT_L)
     for a, n in ((0, 'up'), (90, 'left'), (180, 'down'), (270, 'right')):
         add(f'panel_{n}', rot(panel(), a), 'panel', 'panel')
@@ -232,6 +248,11 @@ def build():
     # electronics: half-size breadboard, Teensy 4.0 on header pins, room for jumper wires
     add('breadboard', box(-41, 41, -27.5, 27.5, 0, 9.5), 'bread', 'electronics')
     add('teensy', box(-17.8, 17.8, -8.9, 8.9, 12.0, 13.6).union(box(12.5, 18.8, -4, 4, 13.6, 16.4)), 'pcb', 'electronics')
+    # USB cable: up over the frame corner, down into the back right bay, up again and out to the right
+    path = [(39, 0, 15), (62, 28, 11), (92, 90, 17), (118, 118, 23.6), (146, 146, 24.2), (166, 167, 22.5), (184, 184, 13.5), (198, 192.5, 14.5), (212, 195, 22.6), (228, 195, 24), (252, 195, 24)]
+    wire = cq.Workplane().spline([cq.Vector(*p) for p in path], tangents=[cq.Vector(1, 0, 0), cq.Vector(1, 0, 0)])
+    cable = cq.Workplane('YZ', origin=path[0]).circle(CABLE_D/2).sweep(wire)
+    add('usb_cable', cable.union(box(19, 39.5, -5.5, 5.5, 11, 19)), 'cable', 'electronics')
     # handle on the back rail: a placeholder for a bought one, bolts not modelled
     hy = OUTER+R/2
     h = box(-68, -52, hy, hy+32, 3, 17).union(box(52, 68, hy, hy+32, 3, 17)).union(box(-68, 68, hy+20, hy+32, 3, 17)).edges('|Z').edges('>Y').fillet(8)
