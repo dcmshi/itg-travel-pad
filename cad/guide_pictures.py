@@ -6,18 +6,18 @@ F = lambda s, b=False: ImageFont.truetype('segoeuib.ttf' if b else 'segoeui.ttf'
 INK, LINE = '#1B1F23', '#B3261E'
 # view: [(text, point it marks in mm with pulled-back parts moved, label centre as a share of the picture)]; no point = no line
 L = {
-    '1-middle': [('Inner rail, 427 mm (2)', (-198, 30, 20), (.13, .28)), ('Cross rail, 236 mm (2)', (20, 128, 20), (.60, .10)), ('Bracket, 4 per inner rail', (180, -128, 10), (.50, .93)), ('Slide-in nut in the top slot,\n2 per inner rail', (198, 100, 20), (.88, .16))],
-    '2-sides': [('Side rail, 427 mm (2)', (-308.5, 60, 20), (.13, .20)), ('Short rail, 75.5 mm (4)', (190, -128, 20), (.52, .93)), ('Bracket, 2 per side rail', (290, -128, 10), (.88, .90)), ('Slide-in nuts in the top slot,\n4 per side rail', (308.5, 165, 20), (.86, .13))],
+    '1-middle': [('Inner rail, 425 mm (2)', (-198, 30, 20), (.13, .28)), ('Cross rail, 231 mm (2)', (20, 128, 20), (.60, .10)), ('Bracket, 4 per inner rail', (180, -128, 10), (.50, .93)), ('Slide-in nut in the top slot,\n2 per inner rail', (198, 100, 20), (.88, .16))],
+    '2-sides': [('Side rail, 425 mm (2)', (-308.5, 60, 20), (.13, .20)), ('Short rail, 75 mm (4)', (190, -128, 20), (.52, .93)), ('Bracket, 2 per side rail', (290, -128, 10), (.88, .90)), ('Slide-in nuts in the top slot,\n4 per side rail', (308.5, 165, 20), (.86, .13))],
     '3-ends': [('Back rail, 467 mm', (60, 298, 20), (.72, .08)), ('Front rail, 467 mm', (-60, -298, 20), (.17, .93)), ('Bracket, 4 per end rail', (128, 278, 10), (.89, .30))],
-    'bracket': [('Short leg: slide into the slot,\nthen tighten this screw', (127, 215.5, 10), (.80, .17)), ('Long leg: goes into the\nnext rail', (122, 197, 10), (.24, .84)), ('Its screw is reached from\nthe side, once joined', (121.8, 206.5, 10), (.17, .47)), ('Next rail', (128, 160, 20), (.80, .84))],
-    '4-base': [('The frame, upside down', (60, -233, 4), (.16, .07)), ('T-nut, on the frame side\nof the sheet (18)', (223.5, 180, -39), (.88, .10)), ('Base sheet', (-150, -200, -71.6), (.12, .60)), ('M5 x 6 button head (18)', (100, -223.5, -109), (.80, .93))],
+    'bracket': [('Short leg: slide into the slot,\nthen tighten this screw', (125.5, 215.5, 10), (.80, .17)), ('Long leg: goes into the\nnext rail', (120.5, 197, 10), (.24, .84)), ('Its screw is reached from\nthe side, once joined', (120.3, 206.5, 10), (.17, .47)), ('Next rail', (126.5, 160, 20), (.80, .84))],
+    '4-base': [('The frame, upside down', (60, -233, 4), (.16, .07)), ('T-nuts: drop them into\nthe slots first (18)', (223.5, 180, -39), (.88, .10)), ('Base sheet', (-150, -200, -71.6), (.12, .60)), ('M5 x 6 button head (18)', (100, -223.5, -109), (.80, .93))],
     '5-prints': [('Sensor block (4)', (0, -165, 21), (.42, .95)), ('Corner post', (-150, -150, 20), (.10, .80)), ('Corner post', (150, 150, 20), (.90, .16)), ('Mirrored post', (150, -150, 20), (.86, .93)), ('Mirrored post', (-150, 150, 20), (.12, .13)), ('M5 x 10 and T-nut (12)', (-160.5, 31, 10), (.09, .46)), ('6 slide-in nuts in\neach end rail', (115, 223.5, 20), (.68, .06))],
-    '6-soft': [('Rubber strip (4)', (-20, 223.5, 47), (.40, .05)), ('Foam pad (8)', (154, 127, 47), (.90, .22)), ('Sensor, tail to the middle', (-20, -170, 62), (.38, .95)), ('Dot of firm tape on\nthe sensor (4)', (160, 0, 78), (.90, .84))],
-    '7-electronics': [('Breadboard with the Teensy,\nUSB socket to the right', (-30, -20, 10), (.13, .90)), ('USB cable out of the\nback right corner', (240, 195, 24), (.90, .52)), ('Cable tie on the cable here,\nso a tug stops at the corner', (184, 184, 14), (.72, .06))],
-    '8-spacers': [('Centre spacer', (-60, 40, 74), (.12, .10)), ('Corner spacer (3)', (-190, -190, 74), (.12, .92)), ('Corner spacer with the USB\nchannel: back right only', (205, 175, 74), (.86, .08)), ('Sensor wires go through\nthese four slots', (0, -128, 65), (.52, .94))],
+    '6-soft': [('Rubber strip (4)', (-20, 223.5, 47), (.40, .05)), ('Foam pad (16)', (154, 127, 47), (.90, .22)), ('Sensor, tail to the middle', (-20, -170, 62), (.38, .95)), ('Dot of electrical tape\non the sensor (4)', (160, 0, 78), (.90, .84))],
+    '7-electronics': [('Breadboard with the Teensy,\nUSB socket to the right', (-35, 0, 10), (.13, .90)), ('Centre support', (-30, 42, 20), (.15, .12)), ('USB cable out of the\nback right corner', (240, 195, 24), (.90, .52)), ('Cable tie on the cable here,\nso a tug stops at the corner', (184, 184, 14), (.72, .06))],
+    '8-spacers': [('Centre spacer', (-60, 40, 74), (.12, .10)), ('Window for the\nUSB plug', (31, 0, 74), (.90, .60)), ('Corner spacer (3)', (-190, -190, 74), (.12, .92)), ('Corner spacer with the USB\nchannel: back right only', (205, 175, 74), (.86, .08)), ('Sensor wires go through\nthese four slots', (0, -128, 65), (.52, .94))],
     '9-plates': [('Centre plate', (-60, 60, 72), (.16, .10)), ('Corner plate (4)', (190, -190, 72), (.86, .93)), ('M5 x 16 countersunk (16)', (223.5, 165, 108), (.86, .08))],
     '10-arrows': [('Arrow panel (4)', (-50, 190, 82), (.20, .08)), ('M5 x 14 flanged bolt (8)', (115, 223.5, 128), (.72, .05)), ('Bolts at the outer edge,\nsensor at the inner edge', (-115, -223.5, 32), (.13, .93))],
-    'stack': [('M5 x 14 flanged bolt', (115, 223.5, 137), (.86, .10)), ('O-ring', (115, 218, 116.5), (.88, .22)), ('Arrow panel, wide side of\nthe hole up', (115, 180, 87), (.14, .10)), ('Sleeve, 8 mm long', (115, 223.5, 65), (.88, .50)), ('Washer', (115, 223.5, 48.5), (.88, .62)), ('Rubber strip: the washer\nsits in its hole', (115, 214, 36), (.16, .86)), ('Slide-in nut', (115, 223.5, 16), (.88, .88))],
+    'stack': [('M5 x 14 flanged bolt', (115, 223.5, 137), (.86, .10)), ('Sponge ring', (115, 218, 116.5), (.88, .22)), ('Arrow panel, wide side of\nthe hole up', (115, 180, 87), (.14, .10)), ('Sleeve, 8 mm long', (115, 223.5, 65), (.88, .50)), ('Washer', (115, 223.5, 48.5), (.88, .62)), ('Rubber strip: the washer\nsits in its hole', (115, 214, 36), (.16, .86)), ('Slide-in nut', (115, 223.5, 16), (.88, .88))],
     '11-finish': [('Handle: any that bolts on', (0, 300, 14), (.84, .08)), ('Rubber sheet: the screw heads\ndrop into its holes', (60, -225, -62), (.20, .92))],
 }
 FRONT = ('5-prints', '6-soft', '7-electronics', '8-spacers', '9-plates', '10-arrows')
@@ -42,7 +42,7 @@ for v, labels in L.items():
     save(im, v)
 # where every part comes from
 im = paper('sources'); W = Image.new('RGB', (im.width, im.height+285), 'white'); W.paste(im, (0, -40)); dr = ImageDraw.Draw(W)
-K = [('#3B82D0', 'Send out: sheet metal', '6 aluminium parts'), ('#C98B3C', 'Send out: plywood', '5 parts, same shop'), ('#58B7C9', 'Send out: plastics shop', '4 arrow panels'), ('#E8590C', 'Send out: 3D printing', '8 parts'),
+K = [('#3B82D0', 'Send out: sheet metal', '6 aluminium parts'), ('#C98B3C', 'Send out: plywood', '5 parts, same shop'), ('#58B7C9', 'Send out: plastics shop', '4 arrow panels'), ('#E8590C', 'Send out: 3D printing', '9 parts'),
      ('#8D959E', 'Buy cut to length', '12 rails'), ('#3A4048', 'Buy', 'screws, nuts, brackets'), ('#2F9E44', 'Buy, then wire yourself', 'electronics'), ('#5B4B8A', 'Cut yourself', 'rubber and foam')]
 for i, (h, a, b) in enumerate(K):
     x, y = 40+(i % 4)*365, im.height+10+(i//4)*125; dr.rounded_rectangle([x, y, x+42, y+42], 8, fill=h); dr.text((x+56, y-6), a, font=F(26, True), fill=INK); dr.text((x+56, y+30), b, font=F(24), fill=INK)
@@ -50,7 +50,7 @@ save(W, 'sources')
 # cut parts to scale, read from the DXF files themselves
 import ezdxf
 from ezdxf import path, bbox
-NAMES = [('base_sheet', 'Base sheet', '1.6 mm aluminium'), ('centre_plate', 'Centre plate', '3.2 mm aluminium'), ('centre_spacer', 'Centre spacer', '9 mm plywood'), ('arrow_panel', 'Arrow panel', '3/8 in polycarbonate'),
+NAMES = [('base_sheet', 'Base sheet', '1.6 mm aluminium'), ('centre_plate', 'Centre plate', '3.2 mm aluminium'), ('centre_spacer', 'Centre spacer', '9 mm plywood'), ('arrow_panel', 'Arrow panel', '9 mm polycarbonate'),
          ('corner_plate', 'Corner plate', '3.2 mm aluminium'), ('corner_spacer_x3', 'Corner spacer', '9 mm plywood'), ('corner_spacer_usb', 'Corner spacer, USB', '9 mm plywood')]
 FILL = {'a': '#CFE0F5', 'p': '#CFEBF0', 'w': '#F0DDC0'}; im = Image.new('RGB', (1500, 780), 'white'); dr = ImageDraw.Draw(im); s = .92
 SPOT = [(30, 30), (520, 30), (830, 30), (1140, 30), (520, 500), (830, 500), (1140, 500)]
@@ -58,12 +58,15 @@ for (key, name, mat), (X, Y) in zip(NAMES, SPOT):
     f, = glob.glob(f'{cuts}/{key}*.dxf'); n = int(os.path.basename(f).split('_x')[1].split('_')[0]); m = ezdxf.readfile(f).modelspace(); e = bbox.extents(m, fast=False)
     P = lambda v: (X+(v.x-e.extmin.x)*s, Y+(e.extmax.y-v.y)*s); col = FILL['a' if 'alum' in mat else 'w' if 'ply' in mat else 'p']
     rings = [[P(v) for v in path.make_path(q).flattening(.05)] for q in m.query('CIRCLE')]; outline = [q for q in m if q.dxftype() != 'CIRCLE']
-    segs = [[P(v) for v in path.make_path(q).flattening(.05)] for q in outline]; ring = segs.pop(0)
+    segs = [[P(v) for v in path.make_path(q).flattening(.05)] for q in outline]; ring = segs.pop(0); loops = [ring]
     while segs:
+        if abs(ring[0][0]-ring[-1][0])+abs(ring[0][1]-ring[-1][1]) < .01: ring = segs.pop(0); loops.append(ring); continue      # closed: the next piece starts a window
         k = min(range(len(segs)), key=lambda i: min(abs(segs[i][t][0]-ring[-1][0])+abs(segs[i][t][1]-ring[-1][1]) for t in (0, -1))); g = segs.pop(k)
         if abs(g[0][0]-ring[-1][0])+abs(g[0][1]-ring[-1][1]) > abs(g[-1][0]-ring[-1][0])+abs(g[-1][1]-ring[-1][1]): g.reverse()
         ring += g[1:]
-    dr.polygon(ring, fill=col, outline=INK, width=2)
+    assert abs(ring[0][0]-ring[-1][0])+abs(ring[0][1]-ring[-1][1]) < .01, (key, 'outline is open')
+    loops.sort(key=lambda r: min(x for x, _ in r)); dr.polygon(loops[0], fill=col, outline=INK, width=2)
+    for r in loops[1:]: dr.polygon(r, fill='white', outline=INK, width=2)
     for r in sorted(rings, key=lambda r: -(max(x for x, _ in r)-min(x for x, _ in r))): dr.polygon(r, fill='white', outline=INK, width=2)
     y = Y+e.size.y*s+10; dr.text((X, y), f'{name} ({n})', font=F(27, True), fill=INK); dr.text((X, y+34), f'{e.size.x:g} x {e.size.y:g} mm', font=F(24), fill=INK); dr.text((X, y+64), mat, font=F(24), fill=INK)
 save(im, 'cut-parts')

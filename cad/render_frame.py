@@ -27,11 +27,11 @@ def material(k):
     return M
 M = {k: material(k) for k in KINDS}
 LIFT = dict(mat=-95, base=-60, frame=0, handle=0, electronics=0, hardware=0, sensor=55, pad=55, spacer=110, panel=165, top=165, screws=215, basescrews=-125)
-HW = lambda n: 200 if n.startswith(('bolt_', 'oring_', 'sleeve_', 'washer_')) and 'block' not in n and 'post' not in n else 0
+HW = lambda n: 200 if n.startswith(('bolt_', 'sponge_', 'sleeve_', 'washer_')) and 'block' not in n and 'post' not in n else 0
 for n, (k, g, c) in meta.items():
     if view == 'section' and not c: continue
     if view == 'inside' and g in ('panel', 'top', 'spacer', 'screws') : continue
-    if view == 'inside' and n.startswith(('bolt_up', 'bolt_down', 'bolt_left', 'bolt_right', 'oring', 'sleeve', 'washer')): continue
+    if view == 'inside' and n.startswith(('bolt_up', 'bolt_down', 'bolt_left', 'bolt_right', 'sponge', 'sleeve', 'washer')): continue
     bpy.ops.wm.stl_import(filepath=f'{d}/{n}{".cut" if view == "section" else ""}.stl'); o = bpy.context.selected_objects[0]; o.data.materials.append(M[k])
     if view == 'exploded': o.location.z += HW(n) or LIFT[g]
     bpy.ops.object.shade_auto_smooth(angle=.5)
@@ -42,6 +42,6 @@ t, az, el, scale, w, h = CAM; a, e = math.radians(az if view == 'section' else a
 c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = scale; c.clip_end = 5000; co = bpy.data.objects.new('c', c); co.location = Vector(t)+v*1500; co.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler(); S.collection.objects.link(co); S.camera = co
 S.render.engine = 'BLENDER_EEVEE'; S.eevee.taa_render_samples = 48; S.render.resolution_x, S.render.resolution_y = w, h; S.view_settings.view_transform = 'Standard'; S.render.film_transparent = True
 S.render.filepath = f'{d}/{view}.png'; bpy.ops.render.render(write_still=True)
-ANCH = dict(section=dict(bolt=(115, 223.5, 31), sleeve=(115, 219.6, 25), oring=(115, 217.6, 28.2), panel=(115, 180, 27), strip=(115, 231, 21.2), rail=(115, 231.5, 2.5), nut=(115, 226, 16.7), centre=(115, 130, 30.5), spacer=(115, 125, 24.5), base=(115, 190, -.8), mat=(115, 200, -3.2)),
+ANCH = dict(section=dict(bolt=(115, 223.5, 31), sleeve=(115, 219.6, 25), sponge=(115, 217.6, 28.2), panel=(115, 180, 27), strip=(115, 231, 21.2), rail=(115, 231.5, 2.5), nut=(115, 226, 16.7), centre=(115, 130, 30.5), spacer=(115, 125, 24.5), base=(115, 190, -.8), mat=(115, 200, -3.2)),
             exploded=dict(screws=(128, -100, 247), top=(-60, -60, 197), panel=(60, -190, 197), spacer=(-100, -60, 135), sensor=(0, -160, 76), frame=(-160, -223, 10), base=(200, -223, -61), mat=(200, -223, -98)))
 bpy.context.view_layer.update(); json.dump({k: [w2c(S, co, Vector(p)).x*w, (1-w2c(S, co, Vector(p)).y)*h] for k, p in ANCH.get(view, {}).items()}, open(f'{d}/{view}.json', 'w'))

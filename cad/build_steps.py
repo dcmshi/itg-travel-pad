@@ -1,6 +1,6 @@
 """The assembly order from BUILD.md as data, and a test that it works: every part is used once, each part can reach its
-place past the parts already there, and a hex key can reach every bracket screw. Run: python build_steps.py"""
-import re, sys, time
+place past the parts already there, and a hex key can reach every bracket screw and turn. Run: python build_steps.py"""
+import math, re, sys, time
 UP, DOWN, LEFT, RIGHT, FRONT, BACK = (0, 0, 1), (0, 0, -1), (-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0)
 # step name: list of (parts as a regex, side it comes from). Entries go on in the order given.
 STEPS = [
@@ -8,15 +8,15 @@ STEPS = [
     ('2-sides', [(r'rail_stub_-1-?1', LEFT), (r'rail_stub_1-?1', RIGHT),
                  (r'rail_side_left|bracket_stubout_-1-?1|nut_panel_left\d|nut_corner_(bl1|fl0)', LEFT), (r'rail_side_right|bracket_stubout_1-?1|nut_panel_right\d|nut_corner_(br0|fr1)', RIGHT)]),
     ('3-ends', [(r'rail_front|bracket_(side|inner)_-?1-1', FRONT), (r'rail_back|bracket_(side|inner)_-?11', BACK)]),
-    ('4-base', [(r'base_sheet', DOWN), (r'nut_base\d+', DOWN), (r'screw_base\d+', DOWN)]),
+    ('4-base', [(r'nut_base\d+', DOWN), (r'base_sheet', DOWN), (r'screw_base\d+', DOWN)]),
     ('5-prints', [(r'nut_panel_(up1|down0)|nut_corner_[bf]l\d', LEFT), (r'nut_panel_(up0|down1)|nut_corner_[bf]r\d', RIGHT),   # end rails: from the open ends, once it is the right way up
                   (r'(nut_|bolt_)?block_up\d?', BACK), (r'(nut_|bolt_)?block_down\d?', FRONT), (r'(nut_|bolt_)?block_left\d?', LEFT), (r'(nut_|bolt_)?block_right\d?', RIGHT),
                   (r'(nut_|bolt_)?post_b.', BACK), (r'(nut_|bolt_)?post_f.', FRONT)]),
     ('6-soft', [(r'strip_.*|foam_.*', UP), (r'fsr_.*', UP), (r'nub_.*', UP)]),
-    ('7-electronics', [(r'breadboard', UP), (r'teensy', UP), (r'usb_cable', UP)]),
+    ('7-electronics', [(r'centre_support', UP), (r'breadboard', UP), (r'teensy', UP), (r'usb_cable', UP)]),
     ('8-spacers', [(r'(centre|corner)_spacer.*', UP)]),
     ('9-plates', [(r'(centre|corner)_plate.*', UP), (r'screw_(centre|corner).*', UP)]),
-    ('10-arrows', [(r'washer_.*', UP), (r'sleeve_.*', UP), (r'panel_.*', UP), (r'oring_.*', UP), (r'bolt_(up|down|left|right)\d', UP)]),
+    ('10-arrows', [(r'washer_.*', UP), (r'sleeve_.*', UP), (r'panel_.*', UP), (r'sponge_.*', UP), (r'bolt_(up|down|left|right)\d', UP)]),
     ('11-finish', [(r'rubber_sheet', DOWN), (r'handle', BACK)]),
 ]
 TNUTS = r'nut_(base|block|post).*'          # drop in sideways, then turn: not a straight path
@@ -63,6 +63,19 @@ def main():
                 h = hit(key, there)
                 if h: stuck.append((x, y, h[0]))
     ok(f'a hex key reaches all {keys} bracket screws', not stuck, str(stuck[:3]) if stuck else '')
+    # L-shaped key: 60 degrees of free swing is enough to regrip. One screw of each kind; the pad is symmetric.
+    def swing(p, d, af, short, long, depth, there):
+        p, d, z = cq.Vector(*p), cq.Vector(*d), cq.Vector(0, 0, 1); free = []; r = af/2*1.12
+        for a in range(-180, 180, 10):
+            arm = z*math.cos(math.radians(a))+d.cross(z)*math.sin(math.radians(a))
+            free.append(not hit(cq.Solid.makeCylinder(r, short+depth, p-d*depth, d).fuse(cq.Solid.makeCylinder(r, long, p+d*short, arm)), there))
+        best = run = 0
+        for x in free*2: run = run+1 if x else 0; best = max(best, run)
+        return min(best-1, 35)*10
+    own = lambda n: not n.startswith('bracket'); at4 = [n for n in there if own(n)]; at5 = [n for n in A if A[n][0] <= 4 and own(n)]; I, O = F.INNER, F.OUTER
+    arcs = {n: swing(p, d, 2.5, 18, 56, 0, at4) for n, p, d in (('side rail', (O-10, f-back, 10), LEFT), ('inner rail', (I-10, f-back, 10), LEFT), ('cross rail', (g-back, I-10, 10), FRONT), ('short rail outside', (f-back, I-10, 10), FRONT), ('short rail inside', (k+back, I-10, 10), FRONT))}
+    for n, b in (('sensor block', 'bolt_block_up1'), ('corner post', 'bolt_post_br')): c = B[b]; arcs[n] = swing((c.center.x, c.ymax, 10), BACK, 3, 20, 63, 1.7, [m for m in at5 if m != b])
+    ok('an L key can turn at every kind of screw', min(arcs.values()) >= 60, ', '.join(f'{n} {v} deg' for n, v in arcs.items()))
     print(f'{"ALL PASS" if not bad else str(bad)+" FAILED"} in {time.time()-t0:.0f} s'); return bad
 
 if __name__ == '__main__': sys.exit(bool(main()))

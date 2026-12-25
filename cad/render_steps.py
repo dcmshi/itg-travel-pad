@@ -11,7 +11,7 @@ V = {
     '1-middle': ((0, 0, 5), 24, 48, 800, (1500, 900), {1: 70, 2: 70}),
     '2-sides': ((0, 0, 5), 24, 48, 960, (1500, 900), {0: 28, 1: 28, 2: 85, 3: 85}),
     '3-ends': ((0, 0, 5), 24, 48, 860, (1500, 1050), {0: 75, 1: 75}),
-    '4-base': ((0, 0, -45), 24, -24, 760, (1500, 900), {0: 70, 1: 40, 2: 105}),
+    '4-base': ((0, 0, -45), 24, -24, 760, (1500, 900), {0: 40, 1: 70, 2: 105}),
     '5-prints': ((0, 0, 10), 24, 55, 800, (1500, 1050), {}),
     '6-soft': ((0, 0, 10), 24, 55, 800, (1500, 1050), {0: 25, 1: 40, 2: 55}),
     '7-electronics': ((0, 0, 5), 24, 60, 780, (1500, 1050), {}),
@@ -20,7 +20,7 @@ V = {
     '10-arrows': ((0, 0, 50), 24, 42, 800, (1500, 1000), {0: 14, 1: 26, 2: 50, 3: 78, 4: 95}),
     '11-finish': ((0, 0, -5), 24, 34, 800, (1500, 950), {0: 60, 1: 45}),
 }
-STACK = dict(rail_back=0, nut_panel_up1=0, strip_up=14, washer_up1=28, sleeve_up1=40, panel_up=62, oring_up1=88, bolt_up1=106)
+STACK = dict(rail_back=0, nut_panel_up1=0, strip_up=14, washer_up1=28, sleeve_up1=40, panel_up=62, sponge_up1=88, bolt_up1=106)
 args = sys.argv[sys.argv.index('--')+1:]; d = os.path.abspath(args[0]); views = args[1:]
 
 import bpy
@@ -68,16 +68,16 @@ for view in views:
             if new and view == '10-arrows' and '_up' not in n: off = (0, 0, 0)
             show[n] = (HARD if new and kind in HARDWARE else NEW if new else OLD, .45 if kind == 'panel' else 1, off)
     elif view == 'bracket':                          # one joint, rails see-through, joined rail pulled back
-        cam = ((126, 196, 10), -32, 38, 135, (1300, 850))
+        cam = ((124.5, 196, 10), -32, 38, 135, (1300, 850))
         for n, h, al, off in (('rail_back', OLD, .35, (0, 0, 0)), ('rail_inner_right', NEW, .35, (0, -34, 0)), ('bracket_inner_11', HARD, 1, (0, 0, 0))): load(n); show[n] = (h, al, off)
     elif view == 'stack':                            # one arrow bolt, cut in half and pulled apart
         cam = ((115, 196, 67), 66, 14, 255, (1500, 950))
         for n, z in STACK.items():
             if not meta[n][2]: print('no cut mesh for', n); continue
-            load(n, True); show[n+'.cut'] = ({'rail_back': OLD, 'strip_up': '#5B4B8A', 'panel_up': '#58B7C9', 'oring_up1': '#22252A'}.get(n, HARD), 1, (0, 0, z))
+            load(n, True); show[n+'.cut'] = ({'rail_back': OLD, 'strip_up': '#5B4B8A', 'panel_up': '#58B7C9', 'sponge_up1': '#22252A'}.get(n, HARD), 1, (0, 0, z))
     elif view == 'sources':                          # everything pulled apart, coloured by where it comes from
         cam = ((0, 0, 45), 28, 22, 760, (1500, 1350)); L = dict(mat=-95, base=-60, sensor=55, pad=55, spacer=110, panel=165, top=165, screws=215, basescrews=-125)
         for n, (kind, g, _) in meta.items():
-            z = 200 if n.startswith(('bolt_', 'oring_', 'sleeve_', 'washer_')) and 'block' not in n and 'post' not in n else L.get(g, 0)
+            z = 200 if n.startswith(('bolt_', 'sponge_', 'sleeve_', 'washer_')) and 'block' not in n and 'post' not in n else L.get(g, 0)
             load(n); show[n] = (SOURCE[kind], .5 if kind == 'panel' else 1, (0, 0, z))
     shoot(view, show, cam); print('rendered', view, len(show))

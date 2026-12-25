@@ -10,7 +10,7 @@ def label(im, a, off, text, xy, anchor):
     x, y = xy; dr.text((x+(8 if anchor[0] == 'l' else -8 if anchor[0] == 'r' else 0), y+(-4 if anchor[1] == 'b' else 4 if anchor[1] == 't' else 0)), text, font=f, fill='#1B1F23', anchor=anchor)
 save(paper('hero'), 'assembled'); save(paper('inside'), 'inside')
 A = json.load(open(f'{d}/section.json')); T, B = 190, 150; im = paper('section', (20, T, 20, B)); o = (20, T); y1, y2 = T+30, im.height-B+10
-top = [('centre', 'Centre plate, 3.2 mm\naluminium', 70), ('panel', 'Arrow panel, 3/8"\npolycarbonate', 560), ('oring', 'O-ring', 980), ('bolt', 'M5 x 14 bolt, just\nbelow the surface', 1160), ('sleeve', 'Metal sleeve: the bolt\nstops here', 1420)]
+top = [('centre', 'Centre plate, 3.2 mm\naluminium', 70), ('panel', 'Arrow panel, 9 mm\npolycarbonate', 560), ('sponge', 'Sponge ring', 980), ('bolt', 'M5 x 14 bolt, just\nbelow the surface', 1160), ('sleeve', 'Metal sleeve: the bolt\nstops here', 1420)]
 bot = [('spacer', '9 mm plywood', 60), ('base', 'Base sheet, 1.6 mm', 380), ('mat', 'Rubber sheet', 720), ('nut', 'Slot nut', 1060), ('rail', '20 mm rail', 1290), ('strip', 'Rubber strip', 1530)]
 def callout(k, t, x, up):
     dr = ImageDraw.Draw(im); lines = t.split('\n'); h = 34*len(lines); ty = 95-h if up else im.height-B+55; w = max(dr.textlength(l, font=f) for l in lines)

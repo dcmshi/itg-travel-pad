@@ -16,25 +16,31 @@ WASHER_D, WASHER_T = 10.0, 1.0            # M5 flat washer
 SLEEVE_D, SLEEVE_L = 8.0, 8.0             # M5 clearance spacer
 HEAD_D, HEAD_H = 11.8, 2.75               # M5 flanged button head, ISO 7380-2
 BOLT_L = 14.0                             # panel bolt
-ORING_ID, ORING_CS = 7.65, 1.78           # AS568-011
+SPONGE_D, SPONGE_T = 12.0, 3.2             # ring punched from soft closed-cell sponge rubber, 1/8 in thick; wider only adds force
 # --- sheets
-PANEL_T = 9.525; PLATE_T = 3.175; SPACER_T = 9.0; BASE_T = 1.6; MAT_T = 3.2; PAD_T = 2.38
+PANEL_T = 9.0; PLATE_T = 3.175; SPACER_T = 9.0; BASE_T = 1.6; MAT_T = 5.0; PAD_T = 3.175
 # --- layout
 CENTRE = 279.4                            # 11 in centre plate
 EDGE = 242.4                              # outer edge of panels and corner plates
 PANEL_L, PANEL_W = 273.05, 100.0          # 10 3/4 x 3 15/16 in
 CORNER_IN = 140.4                         # inner edges of the corner plates
-INNER = 128.0; OUTER = 223.5              # rail centre lines
+INNER = 126.5; OUTER = 223.5              # rail centre lines
 BOLT_X = 115.0                            # panel bolts, from the middle of the panel
-HOLE_D, CBORE_D, CBORE_DEPTH = 9.0, 14.0, 4.4
-FSR_T, NUB_T = 0.46, 0.50
+HOLE_D, CBORE_D, CBORE_DEPTH = 9.0, 14.0, 5.0   # what counts is the 4 mm of plastic left below
+FSR_T, NUB_T = 0.46, 0.50                 # NUB_T is the space for the tape dot. The real dot starts about 0.2 taller, so the panel rests on it
 BLOCK = 44.45
+WING_X, WING_W, WING_L = 69.0, 24.0, 30.0   # arms of the sensor block: they hold up the panel's inner edge between sensor and corner
+FOAM_X = (WING_X, 127.5)                  # foam pads, from the middle of the panel
+POST_X, POST_Y, POST, POST_H = 30.0, 42.0, 20.0, 19.8   # centre support: four posts around the breadboard
+PLUG_TOP = 19.0                           # top of the USB plug, the highest thing under the centre
+SPACER_HOLE = 7.0                         # plywood is routed with a 6.35 mm (1/4 in) bit
 
-RAIL_LEN = {'front/back': 2*OUTER+R, 'long': 2*OUTER-R, 'cross': 2*INNER-R, 'stub': OUTER-INNER-R}
+RAIL_CUT = 2.0                            # Phidgets cuts to 2 mm, so rails that sit between others are ordered this much shorter
+RAIL_LEN = {'front/back': 2*OUTER+R, 'long': 2*OUTER-R-RAIL_CUT, 'cross': 2*INNER-R-RAIL_CUT, 'stub': OUTER-INNER-R-RAIL_CUT}
 Z_PANEL = R+PAD_T; Z_PTOP = Z_PANEL+PANEL_T
 Z_PLATE = R+SPACER_T; Z_CTOP = Z_PLATE+PLATE_T
 Z_HEAD = R+WASHER_T+SLEEVE_L              # underside of the panel bolt head
-ORING_SQ = Z_HEAD-(Z_PTOP-CBORE_DEPTH)    # O-ring height once the bolt is tight
+SPONGE_GAP = Z_HEAD-(Z_PTOP-CBORE_DEPTH)  # height of the sponge ring once the bolt is tight
 Z_BLOCK = Z_PANEL-FSR_T-NUB_T
 CENTRE_SCREWS = [(sx*INNER, sy*100) for sx in (1, -1) for sy in (1, -1)]
 CORNER_SCREWS = [(OUTER, 165), (165, OUTER), (OUTER, OUTER)]
@@ -42,6 +48,7 @@ CORNER_SCREWS = [(OUTER, 165), (165, OUTER), (OUTER, OUTER)]
 BASE_SCREWS = CENTRE_SCREWS + [(sx*OUTER, sy*180) for sx in (1, -1) for sy in (1, -1)] \
     + [(sx*100, sy*OUTER) for sx in (1, -1) for sy in (1, -1)] + [(0, sy*INNER) for sy in (1, -1)] \
     + [(sx*176, sy*INNER) for sx in (1, -1) for sy in (1, -1)]
+MARKS = (INNER-R/2, OUTER-R/2)            # notches in the base sheet's edges: where the inner side of a joining rail goes
 USB_Y = 195.0; USB_W = 12.0; WIRE_W = 12.0; CABLE_D = 4.0
 
 
@@ -124,13 +131,16 @@ def csk(x, y):
 def centre_spacer():
     h = INNER+R/2-.5                      # stops short of the sensor blocks
     p = box(-h, h, -h, h, R, Z_PLATE).edges('|Z').fillet(3)
-    for x, y in CENTRE_SCREWS: p = p.cut(cyl(x, y, R, Z_PLATE, 5.5))
-    for a in range(4): p = p.cut(rot(box(-WIRE_W/2, WIRE_W/2, INNER-R/2-10, h+1, R, Z_PLATE), 90*a))
+    for x, y in CENTRE_SCREWS: p = p.cut(cyl(x, y, R, Z_PLATE, SPACER_HOLE))
+    p = p.cut(box(17, 45, -7, 7, R, Z_PLATE).edges('|Z').fillet(3.2))          # window over the USB plug
+    for a in range(4): p = p.cut(rot(box(-WIRE_W/2, WIRE_W/2, INNER-R/2-25, h+1, R, Z_PLATE), 90*a))    # long enough for the soldered tail end to drop
     return p.cut(rot(box(122, 215, -USB_W/2, USB_W/2, R, Z_PLATE), 45))
 
 def corner(z0, z1, inset=0.0):
     a, b = CORNER_IN+inset, EDGE-inset
-    return box(a, b, a, b, z0, z1).edges('|Z').edges('>(1,1,0)').fillet(12-inset)
+    p = box(a, b, a, b, z0, z1).edges('|Z').edges('>(1,1,0)').fillet(12-inset)
+    for s in ('<(1,1,0)', '<(1,-1,0)', '>(1,-1,0)'): p = p.edges('|Z').edges(s).fillet(3-inset)   # no sharp points at the pad's edge
+    return p
 
 def corner_plate():
     p = corner(Z_PLATE, Z_CTOP)
@@ -139,7 +149,7 @@ def corner_plate():
 
 def corner_spacer(usb=False):
     p = corner(R, Z_PLATE, .7)
-    for x, y in CORNER_SCREWS: p = p.cut(cyl(x, y, R, Z_PLATE, 5.5))
+    for x, y in CORNER_SCREWS: p = p.cut(cyl(x, y, R, Z_PLATE, SPACER_HOLE))
     if usb:
         p = p.cut(box(OUTER-R/2-14, EDGE+1, USB_Y-USB_W/2, USB_Y+USB_W/2, R, Z_PLATE))
         p = p.cut(rot(box(190, 250, -USB_W/2, USB_W/2, R, Z_PLATE), 45))
@@ -147,8 +157,17 @@ def corner_spacer(usb=False):
 
 def sensor_block():
     y0 = INNER+R/2+.2
-    p = box(-BLOCK/2, BLOCK/2, y0, y0+BLOCK, 0, Z_BLOCK).union(box(-39, 39, y0, y0+6, 0, R-1))
+    p = box(-BLOCK/2, BLOCK/2, y0, y0+BLOCK, 0, Z_BLOCK).union(box(-WING_X, WING_X, y0, y0+6, 0, R-1))
+    for s in (-1, 1): p = p.union(box(s*WING_X-WING_W/2, s*WING_X+WING_W/2, y0, y0+WING_L, 0, R))
     for x in (-31, 31): p = p.cut(cq.Workplane('XZ').circle(2.75).extrude(-8).translate((x, y0-1, R/2)))
+    return p
+
+def centre_support():
+    """Stands loose on the base sheet around the breadboard and stops the centre from bending onto the electronics."""
+    x, y, h = POST_X, POST_Y, POST/2
+    p = box(-49, 49, -y-4, y+4, 0, 2).cut(box(-43, 43, -y+4, y-4, 0, 2))
+    for sx in (-1, 1):
+        for sy in (-1, 1): p = p.union(box(sx*x-h, sx*x+h, sy*y-h, sy*y+h, 0, POST_H))
     return p
 
 def corner_post():
@@ -160,12 +179,16 @@ def base_sheet():
     h = OUTER+R/2
     p = box(-h, h, -h, h, -BASE_T, 0).edges('|Z').fillet(3)
     for x, y in BASE_SCREWS: p = p.cut(cyl(x, y, -BASE_T, 0, 5.5))
+    for m in MARKS:
+        for x in (-m, m):
+            v = cq.Workplane().polyline([(x-1.2, h+1), (x-1.2, h), (x, h-2), (x+1.2, h), (x+1.2, h+1)]).close().extrude(BASE_T).translate((0, 0, -BASE_T))
+            for a in range(4): p = p.cut(rot(v, 90*a))
     return p
 
 def rubber_sheet():
     h = OUTER+R/2; z = -BASE_T-MAT_T
     p = box(-h, h, -h, h, z, -BASE_T).edges('|Z').fillet(3)
-    for x, y in BASE_SCREWS: p = p.cut(cyl(x, y, z, -BASE_T, 13))
+    for x, y in BASE_SCREWS: p = p.cut(cyl(x, y, z, -BASE_T, 14))
     return p
 
 
@@ -206,13 +229,13 @@ def build():
             add(f'nut_panel_{n}{i}', rot(nx.translate((x, OUTER, R)), a), 'steel', 'hardware')
             add(f'washer_{n}{i}', rot(ring(x, OUTER, R, R+WASHER_T, WASHER_D, 5.3), a), 'sleeve', 'hardware')
             add(f'sleeve_{n}{i}', rot(ring(x, OUTER, R+WASHER_T, Z_HEAD, SLEEVE_D, 5.3), a), 'sleeve', 'hardware')
-            add(f'oring_{n}{i}', rot(ring(x, OUTER, Z_HEAD-ORING_SQ, Z_HEAD, 11.6, 8.05), a), 'rubber', 'hardware')
+            add(f'sponge_{n}{i}', rot(ring(x, OUTER, Z_HEAD-SPONGE_GAP, Z_HEAD, SPONGE_D, 8.05), a), 'rubber', 'hardware')
             add(f'bolt_{n}{i}', rot(bolt.translate((x, OUTER, Z_HEAD)), a), 'steel', 'hardware')
-        for i, x in enumerate((-1, 1)):
-            add(f'foam_{n}{i}', rot(box(min(x*119, x*136), max(x*119, x*136), 143, 165, R, Z_PANEL), a), 'foam', 'pad')
+        for i, x in enumerate((-FOAM_X[1], FOAM_X[1], -FOAM_X[0], FOAM_X[0])):
+            add(f'foam_{n}{i}', rot(box(x-8.5, x+8.5, 143, 165, R, Z_PANEL), a), 'foam', 'pad')
         add(f'block_{n}', rot(sensor_block(), a), 'print', 'sensor')
         yb = INNER+R/2+.2+BLOCK/2
-        add(f'fsr_{n}', rot(box(-21.8, 21.8, yb-21.8, yb+21.8, Z_BLOCK, Z_BLOCK+FSR_T).union(box(-3.8, 3.8, 112, yb-21, Z_BLOCK, Z_BLOCK+FSR_T)), a), 'fsr', 'sensor')
+        add(f'fsr_{n}', rot(box(-21.8, 21.8, yb-21.8, yb+21.8, Z_BLOCK, Z_BLOCK+FSR_T).union(box(-3.8, 3.8, yb+21.8-83.1, yb-21, Z_BLOCK, Z_BLOCK+FSR_T)), a), 'fsr', 'sensor')
         add(f'nub_{n}', rot(cyl(0, yb, Z_BLOCK+FSR_T, Z_PANEL, 25), a), 'rubber', 'sensor')
         side = tnut().rotate((0, 0, 0), (1, 0, 0), -90)
         for i, x in enumerate((-31, 31)):
@@ -246,13 +269,14 @@ def build():
     for i, (x, y) in enumerate(BASE_SCREWS):
         add(f'nut_base{i}', under.translate((x, y, 0)), 'steel', 'hardware'); add(f'screw_base{i}', ub.translate((x, y, -BASE_T)), 'steel', 'basescrews')
     # electronics: half-size breadboard, Teensy 4.0 on header pins, room for jumper wires
+    add('centre_support', centre_support(), 'print', 'electronics')
     add('breadboard', box(-41, 41, -27.5, 27.5, 0, 9.5), 'bread', 'electronics')
     add('teensy', box(-17.8, 17.8, -8.9, 8.9, 12.0, 13.6).union(box(12.5, 18.8, -4, 4, 13.6, 16.4)), 'pcb', 'electronics')
     # USB cable: up over the frame corner, down into the back right bay, up again and out to the right
     path = [(39, 0, 15), (62, 28, 11), (92, 90, 17), (118, 118, 23.6), (146, 146, 24.2), (166, 167, 22.5), (184, 184, 13.5), (198, 192.5, 14.5), (212, 195, 22.6), (228, 195, 24), (252, 195, 24)]
     wire = cq.Workplane().spline([cq.Vector(*p) for p in path], tangents=[cq.Vector(1, 0, 0), cq.Vector(1, 0, 0)])
     cable = cq.Workplane('YZ', origin=path[0]).circle(CABLE_D/2).sweep(wire)
-    add('usb_cable', cable.union(box(19, 39.5, -5.5, 5.5, 11, 19)), 'cable', 'electronics')
+    add('usb_cable', cable.union(box(19, 39.5, -5.5, 5.5, 11, PLUG_TOP)), 'cable', 'electronics')
     # handle on the back rail: a placeholder for a bought one, bolts not modelled
     hy = OUTER+R/2
     h = box(-68, -52, hy, hy+32, 3, 17).union(box(52, 68, hy, hy+32, 3, 17)).union(box(-68, 68, hy+20, hy+32, 3, 17)).edges('|Z').edges('>Y').fillet(8)
